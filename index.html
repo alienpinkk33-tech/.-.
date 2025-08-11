@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>การ์ดสะท้อนใจ</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    text-align: center;
+    padding: 20px;
+    min-height: 100vh;
+    margin: 0;
+    color: white;
+    overflow-x: hidden;
+  }
+
+  h1 {
+    margin-bottom: 30px;
+    font-size: clamp(1.8em, 5vw, 2.5em);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  }
+
+  /* หน้าปก */
+  .cover-container, .card-container {
+    width: min(300px, 80vw);
+    height: min(400px, 106.67vw);
+    margin: 0 auto 20px;
+    max-width: 300px;
+    max-height: 400px;
+  }
+
+  #cover {
+    width: 100%;
+    height: 100%;
+    border-radius: 15px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 3px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  }
+
+  /* การ์ด */
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.8s;
+    cursor: pointer;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .back { transform: rotateY(180deg); }
+
+  /* ปุ่ม */
+  .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  button {
+    padding: 10px 16px;
+    background: linear-gradient(45deg, #4caf50, #45a049);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+  }
+
+  /* ข้อความข้อมูล */
+  .card-info {
+    margin-top: 10px;
+    font-size: 0.9em;
+    background: rgba(255,255,255,0.2);
+    padding: 6px 12px;
+    border-radius: 10px;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<h1>✨ การ์ดสะท้อนใจ ✨</h1>
+
+<!-- หน้าปก -->
+<div class="cover-container" id="coverContainer">
+  <img id="cover" src="image/cover.jpg" alt="หน้าปกการ์ด" />
+</div>
+
+<!-- กล่องการ์ด -->
+<div class="card-container" id="cardContainer" style="display:none;">
+  <div class="card" id="card">
+    <div class="card-face front">
+      <img id="front-image" src="" alt="ด้านหน้าการ์ด" style="width:100%;height:100%;object-fit:cover;" />
+    </div>
+    <div class="card-face back">
+      <img id="back-image" src="" alt="ด้านหลังการ์ด" style="width:100%;height:100%;object-fit:cover;" />
+    </div>
+  </div>
+</div>
+
+<!-- ปุ่ม -->
+<div class="controls">
+  <button id="shuffleBtn"> สุ่มการ์ด</button>
+  <button id="prevCard">◀️ ก่อนหน้า</button>
+  <button id="nextCard">ถัดไป ▶️</button>
+  <button id="backToCover">🏠 กลับหน้าแรก</button>
+</div>
+
+<div class="card-info" id="cardInfo">การ์ดที่ 1 จาก 20 ใบ</div>
+
+<script>
+const totalCards = 20; // จำนวนการ์ด
+let currentCardIndex = 0;
+
+// รูปการ์ดของคุณ (ตั้งชื่อไฟล์ตามนี้แล้ววางใน images/)
+const cards = [
+  { front: "image/card1-front.jpg", back: "image/card1-back.jpg" },
+  { front: "image/card2-front.jpg", back: "image/card2-back.jpg" },
+  { front: "image/card3-front.jpg", back: "image/card3-back.jpg" },
+  { front: "image/card4-front.jpg", back: "image/card4-back.jpg" },
+  { front: "image/card5-front.jpg", back: "image/card5-back.jpg" },
+  { front: "image/card6-front.jpg", back: "image/card6-back.jpg" },
+  { front: "image/card7-front.jpg", back: "image/card7-back.jpg" },
+  { front: "image/card8-front.jpg", back: "image/card8-back.jpg" },
+  { front: "image/card9-front.jpg", back: "image/card9-back.jpg" },
+  { front: "image/card10-front.jpg", back: "image/card10-back.jpg" },
+  { front: "image/card11-front.jpg", back: "image/card11-back.jpg" },
+  { front: "image/card12-front.jpg", back: "image/card12-back.jpg" },
+  { front: "image/card13-front.jpg", back: "image/card13-back.jpg" },
+  { front: "image/card14-front.jpg", back: "image/card14-back.jpg" },
+  { front: "image/card15-front.jpg", back: "image/card15-back.jpg" },
+  { front: "image/card16-front.jpg", back: "image/card16-back.jpg" },
+  { front: "image/card17-front.jpg", back: "image/card17-back.jpg" },
+  { front: "image/card18-front.jpg", back: "image/card18-back.jpg" },
+  { front: "image/card19-front.jpg", back: "image/card19-back.jpg" },
+  { front: "image/card20-front.jpg", back: "image/card20-back.jpg" },
+  
+];
+
+const cover = document.getElementById("cover");
+const coverContainer = document.getElementById("coverContainer");
+const cardContainer = document.getElementById("cardContainer");
+const card = document.getElementById("card");
+const frontImg = document.getElementById("front-image");
+const backImg = document.getElementById("back-image");
+const shuffleBtn = document.getElementById("shuffleBtn");
+const prevBtn = document.getElementById("prevCard");
+const nextBtn = document.getElementById("nextCard");
+const backToCoverBtn = document.getElementById("backToCover");
+const cardInfo = document.getElementById("cardInfo");
+
+function loadCard(index) {
+  currentCardIndex = index;
+  frontImg.src = cards[index].front;
+  backImg.src = cards[index].back;
+  cardInfo.textContent = การ์ดที่ ;{index + 1} จาก;{totalCards} ใบ;
+}
+
+cover.addEventListener("click", () => {
+  coverContainer.style.display = "none";
+  cardContainer.style.display = "block";
+  loadCard(0);
+});
+
+card.addEventListener("click", () => {
+  card.classList.toggle("flipped");
+});
+
+shuffleBtn.addEventListener("click", () => {
+  const randomIndex = Math.floor(Math.random() * totalCards);
+  loadCard(randomIndex);
+});
+
+prevBtn.addEventListener("click", () => {
+  if (currentCardIndex > 0) loadCard(currentCardIndex - 1);
+});
+
+nextBtn.addEventListener("click", () => {
+  if (currentCardIndex < totalCards - 1) loadCard(currentCardIndex + 1);
+});
+
+backToCoverBtn.addEventListener("click", () => {
+  cardContainer.style.display = "none";
+  coverContainer.style.display = "block";
+  card.classList.remove("flipped");
+});
+</script>
+
+</body>
+</html>
